@@ -48,10 +48,10 @@ export const portfolioConfig: PortfolioConfig = {
     secondaryCta: {
       label: "View Resume",
       targetSectionId: "resume",
-      status: "upcoming",
-      upcomingLabel: "Coming Soon",
-      upcomingDescription:
-        "The Resume view is not available yet and will be added in an upcoming update.",
+      href: "#resume",
+      status: "implemented",
+      upcomingLabel: "Available",
+      upcomingDescription: "",
     },
   },
   bento: {

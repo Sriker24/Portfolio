@@ -5,7 +5,7 @@ import type { NavigationItem } from "@/types/portfolio";
  *
  * Implemented sections use root-relative hash links (`/#section`) so navigation
  * works seamlessly from both the homepage and dedicated `/projects/[slug]` pages.
- * Future sections (`resume`, `contact`) remain explicitly marked `upcoming`.
+ * Future sections (`contact`) remain explicitly marked `upcoming`.
  */
 export const NAVIGATION_ITEMS: NavigationItem[] = [
   {
@@ -35,9 +35,8 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
   {
     id: "resume",
     label: "Resume",
-    href: "/resume",
-    status: "upcoming",
-    upcomingNote: "Coming soon",
+    href: "/#resume",
+    status: "implemented",
   },
   {
     id: "contact",

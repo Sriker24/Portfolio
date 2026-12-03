@@ -232,3 +232,52 @@ export interface ProjectsSectionConfig {
     footerCaption: string;
   };
 }
+
+export interface ResumeConfig {
+  id: string;
+  title: string;
+  subtitle: string;
+  fileUrl: string;
+  fileName: string;
+  thumbnailUrl?: string | null;
+  thumbnailWidth?: number;
+  thumbnailHeight?: number;
+  updatedAt?: string | null;
+  fileSize?: string | null;
+  pageCount?: number;
+  available: boolean;
+}
+
+export interface ResumeSectionConfig {
+  eyebrow: string;
+  heading: string;
+  subtitle: string;
+  unavailableHeading: string;
+  unavailableDescription: string;
+}
+
+export type TimelineCategory =
+  | "Education"
+  | "Learning"
+  | "Internship"
+  | "Experience"
+  | "Milestone";
+
+export type TimelineStatus = "Completed" | "In Progress" | "Planned";
+
+export interface TimelineEntry {
+  id: string;
+  label: string;
+  title: string;
+  organization?: string;
+  subtitle?: string;
+  description?: string;
+  dateLabel?: string;
+  startDate?: string;
+  endDate?: string;
+  category: TimelineCategory;
+  status: TimelineStatus;
+  technologies?: string[];
+  markerAccent: "primary" | "secondary" | "muted";
+  displayOrder: number;
+}

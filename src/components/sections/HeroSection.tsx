@@ -8,10 +8,12 @@ import { Reveal } from "@/components/animations/Reveal";
 import { Button } from "@/components/ui/Button";
 import { NeuralNetworkCanvas } from "@/components/ui/NeuralNetworkCanvas";
 import { SocialLinks } from "@/components/ui/SocialLinks";
+import { useResumePreview } from "@/components/resume/ResumePreviewContext";
 import type { HeroCtaConfig } from "@/types/portfolio";
 
 export function HeroSection() {
   const { hero, socialLinks } = portfolioConfig;
+  const { available: resumeAvailable, openPreview } = useResumePreview();
   const [selectedUpcomingCta, setSelectedUpcomingCta] =
     useState<HeroCtaConfig | null>(null);
 
@@ -103,22 +105,49 @@ export function HeroSection() {
                 </Button>
               )}
 
-              <Button
-                variant="secondary"
-                size="lg"
-                onClick={() => handleUpcomingClick(hero.secondaryCta)}
-                title={`${hero.secondaryCta.label} — ${hero.secondaryCta.upcomingLabel}`}
-                aria-expanded={
-                  selectedUpcomingCta?.targetSectionId ===
-                  hero.secondaryCta.targetSectionId
-                }
-              >
-                <FileText
-                  className="h-4 w-4 text-[var(--accent-secondary-text)]"
-                  aria-hidden="true"
-                />
-                <span>{hero.secondaryCta.label}</span>
-              </Button>
+              {hero.secondaryCta.status === "implemented" ? (
+                resumeAvailable ? (
+                  <Button
+                    variant="secondary"
+                    size="lg"
+                    onClick={(event) => openPreview(event.currentTarget)}
+                  >
+                    <FileText
+                      className="h-4 w-4 text-[var(--accent-secondary-text)]"
+                      aria-hidden="true"
+                    />
+                    <span>{hero.secondaryCta.label}</span>
+                  </Button>
+                ) : (
+                  <a
+                    href={hero.secondaryCta.href ?? "#resume"}
+                    className="inline-flex min-h-12 items-center justify-center gap-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 py-2.5 text-sm font-medium text-[var(--text-primary)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary)] hover:bg-[var(--bg-subtle)] sm:text-[15px]"
+                  >
+                    <FileText
+                      className="h-4 w-4 text-[var(--accent-secondary-text)]"
+                      aria-hidden="true"
+                    />
+                    <span>{hero.secondaryCta.label}</span>
+                  </a>
+                )
+              ) : (
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  onClick={() => handleUpcomingClick(hero.secondaryCta)}
+                  title={`${hero.secondaryCta.label} — ${hero.secondaryCta.upcomingLabel}`}
+                  aria-expanded={
+                    selectedUpcomingCta?.targetSectionId ===
+                    hero.secondaryCta.targetSectionId
+                  }
+                >
+                  <FileText
+                    className="h-4 w-4 text-[var(--accent-secondary-text)]"
+                    aria-hidden="true"
+                  />
+                  <span>{hero.secondaryCta.label}</span>
+                </Button>
+              )}
             </div>
           </Reveal>
 

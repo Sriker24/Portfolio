@@ -49,14 +49,18 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Folder Structure & Project Architecture
+## Folder Structure & Architecture
 
 ```text
+public/
+└── resume/
+    ├── P-Sriker-Resume.pdf   # Active resume PDF asset
+    └── resume-thumbnail.png  # First-page PNG preview rendered from P-Sriker-Resume.pdf
 src/
 ├── app/
 │   ├── globals.css           # Design tokens (dark/light palettes, radii, shadows, motion)
 │   ├── layout.tsx            # Root layout, Google Fonts (Space Grotesk, Inter, JetBrains Mono), SEO metadata
-│   ├── page.tsx              # Home page composition (Hero, Focus Overview, About, Skills, Projects)
+│   ├── page.tsx              # Home page composition (Hero, Focus Overview, About, Skills, Projects, Resume)
 │   └── projects/
 │       └── [slug]/
 │           ├── page.tsx      # Dynamic case study route (/projects/[slug])
@@ -78,11 +82,21 @@ src/
 │   │   ├── ProjectGrid.tsx         # Responsive gallery grid + empty search state
 │   │   ├── ProjectImageGallery.tsx # Screenshot grid with accessible keyboard lightbox
 │   │   └── ProjectSearch.tsx       # Case-insensitive project search input
+│   ├── resume/
+│   │   ├── CareerTimeline.tsx       # Vertical academic & learning timeline card ("My Journey")
+│   │   ├── ResumeCard.tsx           # Resume PDF summary card with thumbnail, metadata & actions
+│   │   ├── ResumeDownloadButton.tsx # Direct download link for P-Sriker-Resume.pdf
+│   │   ├── ResumeEmptyState.tsx     # Clean fallback card when resume is unavailable
+│   │   ├── ResumePreviewContext.tsx # Shared modal state between Hero CTA & Resume Card
+│   │   ├── ResumePreviewModal.tsx   # Accessible PDF preview dialog (focus trap, Escape, scroll lock)
+│   │   ├── ResumeThumbnail.tsx      # First-page PNG preview with aspect ratio preservation & fallback
+│   │   └── TimelineItem.tsx         # Individual timeline entry with purple/cyan/muted markers
 │   ├── sections/
 │   │   ├── AboutSection.tsx    # 01 / ABOUT ME bento grid
 │   │   ├── BentoSection.tsx    # Focus overview bento cards
 │   │   ├── HeroSection.tsx     # Two-column hero (#home) with CTAs and neural visualization
 │   │   ├── ProjectsSection.tsx # 03 / SELECTED WORK showcase section (#projects)
+│   │   ├── ResumeSection.tsx   # 04 / RESUME & JOURNEY two-column section (#resume)
 │   │   └── SkillsSection.tsx   # 02 / TECHNICAL SKILLS filterable technology grid
 │   └── ui/
 │       ├── Badge.tsx               # Technical mono / status badge
@@ -97,13 +111,16 @@ src/
 │       └── TechnologyTags.tsx      # Reusable technology tag pill list
 ├── config/
 │   ├── portfolio.ts          # Centralized personal info, hero copy, about, skills, and social URLs
-│   └── projects.ts           # Centralized project data array (`projectsData`) and section copy
+│   ├── projects.ts           # Centralized project data array (`projectsData`) and section copy
+│   ├── resume.ts             # Centralized resume metadata and PDF/thumbnail asset paths
+│   └── timeline.ts           # Centralized academic & career timeline entries
 ├── lib/
 │   ├── navigation.ts         # Navigation schema separating implemented vs. upcoming sections
 │   ├── projects.ts           # Project data-access, validation, sorting, filtering, and search helpers
+│   ├── resume.ts             # Resume availability & timeline retrieval layer
 │   └── utils.ts              # Shared className helper (`cn`)
 └── types/
-    └── portfolio.ts          # TypeScript interfaces for portfolio config and Project case studies
+    └── portfolio.ts          # TypeScript interfaces for portfolio, projects, resume, and timeline
 ```
 
 ---
@@ -202,3 +219,58 @@ Set optional `githubUrl` and/or `liveDemoUrl` strings on the project object. Cor
   updatedAt: "2026-12-01",
 }
 ```
+
+---
+
+## Managing Resume & Career Timeline
+
+### Resume File Location & Replacement
+
+- **Active PDF file:** [`public/resume/P-Sriker-Resume.pdf`](public/resume/P-Sriker-Resume.pdf)
+- **First-page thumbnail:** [`public/resume/resume-thumbnail.png`](public/resume/resume-thumbnail.png)
+- **Configuration file:** [`src/config/resume.ts`](src/config/resume.ts)
+- **Data-access helpers:** [`src/lib/resume.ts`](src/lib/resume.ts)
+
+To replace the resume PDF:
+
+1. Overwrite `public/resume/P-Sriker-Resume.pdf` with your updated PDF (or add a new filename and update `fileUrl` and `fileName` in [`src/config/resume.ts`](src/config/resume.ts)).
+2. Update `updatedAt` and `fileSize` in [`src/config/resume.ts`](src/config/resume.ts) to match the real file metadata.
+3. Set `available: false` in [`src/config/resume.ts`](src/config/resume.ts) anytime you want to temporarily hide download/preview actions and show the `"Resume coming soon."` card.
+
+### Updating the Thumbnail
+
+- Replace `public/resume/resume-thumbnail.png` with an updated PNG exported from page 1 of your new PDF, and update `thumbnailWidth` / `thumbnailHeight` in [`src/config/resume.ts`](src/config/resume.ts) if the page aspect ratio changes.
+- If no thumbnail image is available, set `thumbnailUrl: null` in [`src/config/resume.ts`](src/config/resume.ts)—[`ResumeThumbnail.tsx`](src/components/resume/ResumeThumbnail.tsx) will automatically display a clean document-icon fallback.
+
+### Resume Configuration Structure
+
+```ts
+export interface ResumeConfig {
+  id: string;
+  title: string;
+  subtitle: string;
+  fileUrl: string;
+  fileName: string;
+  thumbnailUrl?: string | null;
+  thumbnailWidth?: number;
+  thumbnailHeight?: number;
+  updatedAt?: string | null;
+  fileSize?: string | null;
+  pageCount?: number;
+  available: boolean;
+}
+```
+
+### Updating the Academic & Career Timeline
+
+Edit `timelineEntries` in [`src/config/timeline.ts`](src/config/timeline.ts). Each entry conforms to `TimelineEntry` in [`src/types/portfolio.ts`](src/types/portfolio.ts):
+
+- Supported `category` values: `"Education" | "Learning" | "Internship" | "Experience" | "Milestone"`
+- Supported `status` values: `"Completed" | "In Progress" | "Planned"`
+- Supported `markerAccent` values: `"primary"` (purple), `"secondary"` (cyan), `"muted"` (outlined/future)
+- Entries are sorted automatically by `displayOrder` via `getTimelineEntries()` in [`src/lib/resume.ts`](src/lib/resume.ts).
+
+### PDF Viewer Implementation & Browser Compatibility
+
+- **Implementation:** [`ResumePreviewModal.tsx`](src/components/resume/ResumePreviewModal.tsx) renders the PDF inside an accessible dialog (`role="dialog"`, `aria-modal="true"`, `Escape`-to-close, `Tab`/`Shift+Tab` focus trapping, focus restoration, and body scroll locking) using native browser PDF rendering (`<iframe src="${fileUrl}#view=FitH" />`) on a neutral light document background so PDF colors are never inverted in dark mode.
+- **Known Browser Compatibility Limitations:** Some mobile browsers (notably iOS Safari and certain Android browsers) restrict inline `<iframe>` PDF rendering or display only the first page inline. The preview modal includes persistent **"Open in New Tab"** and **"Download"** controls in both the header and viewer footer so mobile users can open or download the full document directly without friction.
