@@ -39,6 +39,12 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
     status: "implemented",
   },
   {
+    id: "profiles",
+    label: "Profiles",
+    href: "/#profiles",
+    status: "implemented",
+  },
+  {
     id: "contact",
     label: "Contact",
     href: "/contact",

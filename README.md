@@ -29,7 +29,16 @@ A modular, responsive personal portfolio built with **Next.js (App Router)**, **
 npm install
 ```
 
-### 3. Run the Development Server
+### 3. Configure Environment Variables (Optional for GitHub GraphQL Contributions)
+
+Copy [`.env.example`](.env.example) to `.env.local` and supply a minimal read-only GitHub token if you want the contribution heatmap and authenticated rate limits enabled:
+
+```bash
+GITHUB_USERNAME=Sriker24
+GITHUB_TOKEN=your_read_only_github_token_here
+```
+
+### 4. Run the Development Server
 
 ```bash
 npm run dev
@@ -37,7 +46,7 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### 4. Other Available Scripts
+### 5. Other Available Scripts
 
 | Command | Description |
 | --- | --- |
@@ -58,9 +67,9 @@ public/
     └── resume-thumbnail.png  # First-page PNG preview rendered from P-Sriker-Resume.pdf
 src/
 ├── app/
-│   ├── globals.css           # Design tokens (dark/light palettes, radii, shadows, motion)
+│   ├── globals.css           # Design tokens (dark/light palettes, heatmap levels, radii, shadows)
 │   ├── layout.tsx            # Root layout, Google Fonts (Space Grotesk, Inter, JetBrains Mono), SEO metadata
-│   ├── page.tsx              # Home page composition (Hero, Focus Overview, About, Skills, Projects, Resume)
+│   ├── page.tsx              # Home page composition (Hero, Focus, About, Skills, Projects, Resume, Profiles)
 │   └── projects/
 │       └── [slug]/
 │           ├── page.tsx      # Dynamic case study route (/projects/[slug])
@@ -73,6 +82,18 @@ src/
 │   │   ├── Navbar.tsx        # Sticky floating glass navbar with active section tracking & mobile menu
 │   │   ├── ThemeProvider.tsx # next-themes + MotionConfig reducedMotion provider
 │   │   └── ThemeToggle.tsx   # Hydration-safe dark/light theme switcher
+│   ├── profiles/
+│   │   ├── ContributionHeatmap.tsx        # Responsive 5-level GitHub contribution calendar
+│   │   ├── DeveloperPresenceDashboard.tsx # Server Component rendering cached GitHub metrics
+│   │   ├── GitHubErrorState.tsx           # Fallback card when GitHub API is unavailable
+│   │   ├── GitHubLoadingState.tsx         # Theme-aware Suspense loading skeletons
+│   │   ├── GitHubProfileCard.tsx          # GitHub identity & CTA card
+│   │   ├── GitHubStatCard.tsx             # Compact stat display with full accessible value
+│   │   ├── GitHubStats.tsx                # 4-metric "GitHub at a glance" card
+│   │   ├── LanguageDistribution.tsx       # Byte-weighted stacked language bar & legend
+│   │   ├── LinkedInProfileCard.tsx        # LinkedIn identity & CTA card
+│   │   ├── RepositoryCard.tsx             # Individual repository showcase card
+│   │   └── TopRepositories.tsx            # Top 4 most-starred repositories grid
 │   ├── projects/
 │   │   ├── FeaturedProject.tsx     # Horizontal featured project spotlight card
 │   │   ├── ProjectCard.tsx         # Gallery card with 16:9 cover/fallback and external links
@@ -92,12 +113,13 @@ src/
 │   │   ├── ResumeThumbnail.tsx      # First-page PNG preview with aspect ratio preservation & fallback
 │   │   └── TimelineItem.tsx         # Individual timeline entry with purple/cyan/muted markers
 │   ├── sections/
-│   │   ├── AboutSection.tsx    # 01 / ABOUT ME bento grid
-│   │   ├── BentoSection.tsx    # Focus overview bento cards
-│   │   ├── HeroSection.tsx     # Two-column hero (#home) with CTAs and neural visualization
-│   │   ├── ProjectsSection.tsx # 03 / SELECTED WORK showcase section (#projects)
-│   │   ├── ResumeSection.tsx   # 04 / RESUME & JOURNEY two-column section (#resume)
-│   │   └── SkillsSection.tsx   # 02 / TECHNICAL SKILLS filterable technology grid
+│   │   ├── AboutSection.tsx             # 01 / ABOUT ME bento grid
+│   │   ├── BentoSection.tsx             # Focus overview bento cards
+│   │   ├── DeveloperPresenceSection.tsx # 05 / DEVELOPER PRESENCE (#profiles)
+│   │   ├── HeroSection.tsx              # Two-column hero (#home) with CTAs and neural visualization
+│   │   ├── ProjectsSection.tsx          # 03 / SELECTED WORK showcase section (#projects)
+│   │   ├── ResumeSection.tsx            # 04 / RESUME & JOURNEY two-column section (#resume)
+│   │   └── SkillsSection.tsx            # 02 / TECHNICAL SKILLS filterable technology grid
 │   └── ui/
 │       ├── Badge.tsx               # Technical mono / status badge
 │       ├── Button.tsx              # Reusable primary/secondary/ghost button
@@ -110,11 +132,17 @@ src/
 │       ├── TechIcons.tsx           # Bundled vector logos for Python, C++, Java, HTML, CSS, Git, GitHub
 │       └── TechnologyTags.tsx      # Reusable technology tag pill list
 ├── config/
-│   ├── portfolio.ts          # Centralized personal info, hero copy, about, skills, and social URLs
+│   ├── portfolio.ts          # Centralized personal info, hero copy, about, skills, and social links
 │   ├── projects.ts           # Centralized project data array (`projectsData`) and section copy
 │   ├── resume.ts             # Centralized resume metadata and PDF/thumbnail asset paths
+│   ├── socials.ts            # Centralized GitHub & LinkedIn profile URLs and section toggles
 │   └── timeline.ts           # Centralized academic & career timeline entries
 ├── lib/
+│   ├── github/
+│   │   ├── cache.ts          # 60-minute Next.js `'use cache'` + deduplication + stale fallback
+│   │   ├── client.ts         # Server-only GitHub REST & GraphQL client with pagination & retries
+│   │   ├── service.ts        # Normalization, sorting, stats, language bytes & calendar processing
+│   │   └── types.ts          # GitHub API and normalized dashboard TypeScript types
 │   ├── navigation.ts         # Navigation schema separating implemented vs. upcoming sections
 │   ├── projects.ts           # Project data-access, validation, sorting, filtering, and search helpers
 │   ├── resume.ts             # Resume availability & timeline retrieval layer
@@ -125,57 +153,21 @@ src/
 
 ---
 
-## Updating Personal Information
+## Updating Personal Information & Social Profiles
 
-All personal content is centralized in [`src/config/portfolio.ts`](src/config/portfolio.ts) so you do not need to modify UI components to update content.
-
-1. **SEO & Branding:** Update `seo` (`title`, `description`, `keywords`) and `brand` (`initials`, `name`, `tagline`).
-2. **Hero & Availability:** Edit `hero` (`availability`, `greeting`, `name`, `headline`, `subtitle`, `introduction`).
-3. **About Me:** Update `about` (`introCard`, `educationCard`, `locationCard`, and `focusCard`).
-4. **Technical Skills:** Add or update categories and skill items under `skills` (matching icon keys in [`src/components/ui/TechIcons.tsx`](src/components/ui/TechIcons.tsx)).
-5. **Social Links:** In `socialLinks`, replace `href: null` with your real profile URLs when ready. Links with `href: null` are safely disabled in the Hero section and hidden in the Footer.
+- **Personal details, bio, and skills:** Update [`src/config/portfolio.ts`](src/config/portfolio.ts).
+- **GitHub & LinkedIn URLs:** Update `developerPresenceConfig` in [`src/config/socials.ts`](src/config/socials.ts). Hero and Footer social links read from this same configuration automatically. Email remains disabled (`href: null`) until the Contact phase.
 
 ---
 
 ## Managing Projects
 
-### Project Data Architecture & Configuration Location
-
 - **Project configuration file:** [`src/config/projects.ts`](src/config/projects.ts) (`projectsData: Project[]`)
-- **Data-access & validation layer:** [`src/lib/projects.ts`](src/lib/projects.ts) (`getPublishedProjects`, `getFeaturedProject`, `getProjectBySlug`, `getAvailableProjectCategories`, `filterAndSearchProjects`, `sortProjects`, `validateProjects`)
-- **Type definitions:** [`src/types/portfolio.ts`](src/types/portfolio.ts) (`Project`, `ProjectCategory`, `ProjectStatus`, `ProjectScreenshot`)
+- **Data-access & validation layer:** [`src/lib/projects.ts`](src/lib/projects.ts)
 
-Presentation components consume data exclusively through `src/lib/projects.ts`, allowing the local TypeScript config to be swapped for a database (e.g., Supabase) in a future phase without rewriting UI components.
-
-### Adding a New Project Manually
-
-1. Place any cover image or screenshots inside `public/images/projects/<slug>/` (optional—if omitted, a neutral theme-aware blueprint fallback is rendered automatically).
-2. Add a new `Project` object to `projectsData` in [`src/config/projects.ts`](src/config/projects.ts).
-3. Ensure `id` is unique and `slug` is unique and URL-safe (lowercase letters, numbers, and hyphens only, e.g., `smart-attendance-vision`). `validateProjects()` automatically flags duplicate IDs, duplicate slugs, or invalid slug characters.
-4. Once at least one project has `published: true`, the empty state (`"WORK IN PROGRESS"`) is automatically replaced by the featured project spotlight (if applicable), category filters, search bar, and project gallery.
-
-### Marking a Project as Featured
-
-- Set `featured: true` on a published project.
-- If multiple published projects have `featured: true`, the deterministic sorter selects the primary featured project by lowest `displayOrder` (followed by `createdAt` descending, then `title`).
-- If no published project has `featured: true`, the featured spotlight is hidden cleanly.
-
-### Publishing and Unpublishing Projects
-
-- Set `published: true` to display the project in the homepage gallery, category filters, search results, and `/projects/[slug]`.
-- Set `published: false` to hide a draft from the public homepage and make `/projects/[slug]` show the not-found page.
-
-### Adding Screenshots
-
-Add entries to the optional `screenshots` array using `{ src, alt, caption? }`. Clicking any screenshot opens an accessible lightbox with keyboard navigation (`ArrowLeft`, `ArrowRight`, `Escape`). If `screenshots` is omitted or empty, the screenshots section is hidden automatically.
-
-### Adding GitHub and Live Demo URLs
-
-Set optional `githubUrl` and/or `liveDemoUrl` strings on the project object. Corresponding buttons/links appear on the featured card, gallery card, and detail page only when present.
+Curated portfolio projects remain strictly separated from live GitHub repositories. To publish a curated project, add a `Project` entry to `projectsData` with `published: true` (and `featured: true` to spotlight it). Set `published: false` to hide drafts. Add optional `coverImage`, `screenshots` (`{ src, alt, caption? }`), `githubUrl`, and `liveDemoUrl` fields as needed.
 
 ### Example Project Configuration (Documentation Only)
-
-> **Note:** The snippet below is documentation only and is **not** included in `src/config/projects.ts`. Production `projectsData` remains `[]` until you add real projects.
 
 ```ts
 // Example entry for src/config/projects.ts (documentation only)
@@ -183,11 +175,11 @@ Set optional `githubUrl` and/or `liveDemoUrl` strings on the project object. Cor
   id: "example-project-1",
   slug: "example-ml-pipeline",
   title: "Example ML Pipeline",
-  shortDescription: "Concise one-to-two sentence summary shown on cards and SEO metadata.",
+  shortDescription: "Concise summary shown on cards and SEO metadata.",
   description: "Detailed project overview paragraph for the dedicated case study page.",
-  category: "AI / ML", // "AI / ML" | "Web Development" | "Data Science" | "Computer Vision" | "Other"
+  category: "AI / ML",
   technologies: ["Python", "Git", "GitHub"],
-  status: "Completed", // "Completed" | "In Development" | "Experimental"
+  status: "Completed",
   featured: true,
   published: true,
   displayOrder: 1,
@@ -202,21 +194,7 @@ Set optional `githubUrl` and/or `liveDemoUrl` strings on the project object. Cor
   ],
   githubUrl: "https://github.com/your-username/example-ml-pipeline",
   liveDemoUrl: "https://example-demo-url.com",
-  problemStatement: "Describe the core problem this project addresses.",
-  approach: "Explain your design and implementation approach.",
-  features: ["Modular preprocessing", "Reproducible evaluation"],
-  architecture: "Input Ingestion -> Feature Extraction -> Model Inference -> Output",
-  challenges: [
-    {
-      challenge: "Handling noisy edge-case inputs",
-      solution: "Added deterministic validation and fallback handling.",
-    },
-  ],
-  results: ["Clean modular baseline ready for further iteration"],
-  learnings: ["Importance of data validation before training"],
-  futureImprovements: ["Add automated benchmark scripts"],
   createdAt: "2026-12-01",
-  updatedAt: "2026-12-01",
 }
 ```
 
@@ -224,53 +202,43 @@ Set optional `githubUrl` and/or `liveDemoUrl` strings on the project object. Cor
 
 ## Managing Resume & Career Timeline
 
-### Resume File Location & Replacement
+- **Active PDF:** [`public/resume/P-Sriker-Resume.pdf`](public/resume/P-Sriker-Resume.pdf)
+- **Thumbnail:** [`public/resume/resume-thumbnail.png`](public/resume/resume-thumbnail.png)
+- **Configuration:** [`src/config/resume.ts`](src/config/resume.ts) & [`src/config/timeline.ts`](src/config/timeline.ts)
 
-- **Active PDF file:** [`public/resume/P-Sriker-Resume.pdf`](public/resume/P-Sriker-Resume.pdf)
-- **First-page thumbnail:** [`public/resume/resume-thumbnail.png`](public/resume/resume-thumbnail.png)
-- **Configuration file:** [`src/config/resume.ts`](src/config/resume.ts)
-- **Data-access helpers:** [`src/lib/resume.ts`](src/lib/resume.ts)
+To replace the resume PDF, overwrite `public/resume/P-Sriker-Resume.pdf`, update `updatedAt` and `fileSize` in [`src/config/resume.ts`](src/config/resume.ts), and regenerate `public/resume/resume-thumbnail.png` (or set `thumbnailUrl: null` for the document icon fallback). Set `available: false` to display `"Resume coming soon."`. Edit `timelineEntries` in [`src/config/timeline.ts`](src/config/timeline.ts) to add future education, internship, or experience milestones.
 
-To replace the resume PDF:
+[`ResumePreviewModal.tsx`](src/components/resume/ResumePreviewModal.tsx) renders the PDF via native browser `<iframe>` rendering on a neutral light document backdrop, with persistent **Open in New Tab** and **Download** fallback links for mobile browsers that restrict inline PDF embedding.
 
-1. Overwrite `public/resume/P-Sriker-Resume.pdf` with your updated PDF (or add a new filename and update `fileUrl` and `fileName` in [`src/config/resume.ts`](src/config/resume.ts)).
-2. Update `updatedAt` and `fileSize` in [`src/config/resume.ts`](src/config/resume.ts) to match the real file metadata.
-3. Set `available: false` in [`src/config/resume.ts`](src/config/resume.ts) anytime you want to temporarily hide download/preview actions and show the `"Resume coming soon."` card.
+---
 
-### Updating the Thumbnail
+## GitHub Integration & Security
 
-- Replace `public/resume/resume-thumbnail.png` with an updated PNG exported from page 1 of your new PDF, and update `thumbnailWidth` / `thumbnailHeight` in [`src/config/resume.ts`](src/config/resume.ts) if the page aspect ratio changes.
-- If no thumbnail image is available, set `thumbnailUrl: null` in [`src/config/resume.ts`](src/config/resume.ts)—[`ResumeThumbnail.tsx`](src/components/resume/ResumeThumbnail.tsx) will automatically display a clean document-icon fallback.
+### Architecture
 
-### Resume Configuration Structure
+- **Server-only client:** [`src/lib/github/client.ts`](src/lib/github/client.ts) calls `https://api.github.com` (REST v2022-11-28) and `https://api.github.com/graphql` strictly on the server, enforcing an 8-second timeout and bounded single retry on transient `5xx`/network errors (never retrying `401`, `403`, `404`, or `429`).
+- **Service & normalization:** [`src/lib/github/service.ts`](src/lib/github/service.ts) validates payloads, filters forks/archived repos, computes stats, aggregates language bytes, and normalizes the contribution calendar.
+- **Caching:** [`src/lib/github/cache.ts`](src/lib/github/cache.ts) caches responses for 60 minutes via Next.js `'use cache'` + `cacheLife("hours")`, deduplicates concurrent in-flight requests, and falls back to the last successful snapshot (`isStale: true`) if GitHub becomes temporarily unreachable.
 
-```ts
-export interface ResumeConfig {
-  id: string;
-  title: string;
-  subtitle: string;
-  fileUrl: string;
-  fileName: string;
-  thumbnailUrl?: string | null;
-  thumbnailWidth?: number;
-  thumbnailHeight?: number;
-  updatedAt?: string | null;
-  fileSize?: string | null;
-  pageCount?: number;
-  available: boolean;
-}
-```
+### Required Environment Variables & Minimal-Permission Token Setup
 
-### Updating the Academic & Career Timeline
+1. Create a read-only GitHub Personal Access Token (Fine-grained PAT scoped to public repositories only with no write permissions, or a classic token with `read:user` only—sufficient for public GraphQL `contributionsCollection` queries and `5,000 req/hr` rate limits).
+2. Add the variables to `.env.local` (never `.env.example`, and never prefix with `NEXT_PUBLIC_`):
+   ```env
+   GITHUB_USERNAME=Sriker24
+   GITHUB_TOKEN=<your-read-only-token>
+   ```
+3. **Security precautions:** `.env*` is ignored in [`.gitignore`](.gitignore). Never commit `.env.local`, never log `GITHUB_TOKEN`, and never return it from API responses or client components.
+4. **Token expiration & replacement:** If `GITHUB_TOKEN` expires or is invalid (`401`), REST public profile/repository requests automatically fall back to unauthenticated public requests while the contribution heatmap safely displays `"Contribution activity is temporarily unavailable."` Replace `GITHUB_TOKEN` in `.env.local` (or your hosting provider's secret settings) and restart/redeploy to restore authenticated GraphQL queries.
 
-Edit `timelineEntries` in [`src/config/timeline.ts`](src/config/timeline.ts). Each entry conforms to `TimelineEntry` in [`src/types/portfolio.ts`](src/types/portfolio.ts):
+### Data Calculation & Selection Rules
 
-- Supported `category` values: `"Education" | "Learning" | "Internship" | "Experience" | "Milestone"`
-- Supported `status` values: `"Completed" | "In Progress" | "Planned"`
-- Supported `markerAccent` values: `"primary"` (purple), `"secondary"` (cyan), `"muted"` (outlined/future)
-- Entries are sorted automatically by `displayOrder` via `getTimelineEntries()` in [`src/lib/resume.ts`](src/lib/resume.ts).
+- **Statistics (`GitHub at a glance`):** `Public Repositories` and `Followers` come from `GET /users/Sriker24`. `Total Stars` and `Total Forks` are aggregated across **all** fetched pages (`per_page=100` pagination) of public, owned, non-fork repositories—not just the four showcased cards.
+- **Language distribution:** Calculated from actual byte counts via `GET /repos/Sriker24/{repo}/languages` across public, owned, non-fork repositories using bounded concurrency (`5` at a time), showing the top 5 languages plus `"Other"`.
+- **Top repositories:** Displays up to 4 public, owned, non-fork, non-archived repositories sorted by `stargazersCount` descending, `updatedAt` descending, and `name` ascending (including 0-star repositories).
+- **Contribution calendar:** Uses official GitHub GraphQL `contributionsCollection.contributionCalendar` (total contributions, dates, counts, and 5 intensity levels without exposing private repository names).
 
-### PDF Viewer Implementation & Browser Compatibility
+### Known Limitations
 
-- **Implementation:** [`ResumePreviewModal.tsx`](src/components/resume/ResumePreviewModal.tsx) renders the PDF inside an accessible dialog (`role="dialog"`, `aria-modal="true"`, `Escape`-to-close, `Tab`/`Shift+Tab` focus trapping, focus restoration, and body scroll locking) using native browser PDF rendering (`<iframe src="${fileUrl}#view=FitH" />`) on a neutral light document background so PDF colors are never inverted in dark mode.
-- **Known Browser Compatibility Limitations:** Some mobile browsers (notably iOS Safari and certain Android browsers) restrict inline `<iframe>` PDF rendering or display only the first page inline. The preview modal includes persistent **"Open in New Tab"** and **"Download"** controls in both the header and viewer footer so mobile users can open or download the full document directly without friction.
+- Without `GITHUB_TOKEN`, GitHub's GraphQL API is unavailable (contribution heatmap falls back to its unavailable message) and unauthenticated REST calls are capped at 60 requests/hour per IP.
+- Because the dashboard is cached on the server (`cacheLife("hours")`), newly pushed repositories or commits appear after the hourly revalidation window.

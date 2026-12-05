@@ -20,7 +20,7 @@ export function GitHubIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
-function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
+export function LinkedInIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       viewBox="0 0 24 24"

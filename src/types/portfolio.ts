@@ -139,7 +139,7 @@ export interface SkillsSectionConfig {
 }
 
 export interface NavigationItem {
-  id: "home" | "about" | "skills" | "projects" | "resume" | "contact";
+  id: "home" | "about" | "skills" | "projects" | "resume" | "profiles" | "contact";
   label: string;
   href: string;
   status: SectionStatus;

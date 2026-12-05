@@ -14,6 +14,7 @@
   --bg-glass: rgba(255, 255, 255, 0.78);
   --bg-subtle: rgba(15, 23, 42, 0.04);
 
+
   --accent-primary: #7C3AED;
   --accent-primary-solid: #7C3AED;
   --accent-primary-hover: #6D28D9;
@@ -34,6 +35,13 @@
 
   /* Grid Pattern */
   --grid-dot: rgba(15, 23, 42, 0.08);
+
+  /* Contribution Heatmap Levels — Light */
+  --heatmap-0: rgba(15, 23, 42, 0.06);
+  --heatmap-1: rgba(124, 58, 237, 0.22);
+  --heatmap-2: rgba(124, 58, 237, 0.45);
+  --heatmap-3: rgba(124, 58, 237, 0.72);
+  --heatmap-4: #7C3AED;
 
   /* Elevation & Shadows */
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.08);
@@ -81,6 +89,13 @@
 
   /* Grid Pattern */
   --grid-dot: rgba(148, 163, 184, 0.12);
+
+  /* Contribution Heatmap Levels — Dark */
+  --heatmap-0: rgba(148, 163, 184, 0.1);
+  --heatmap-1: rgba(139, 92, 246, 0.25);
+  --heatmap-2: rgba(139, 92, 246, 0.48);
+  --heatmap-3: rgba(139, 92, 246, 0.74);
+  --heatmap-4: #8B5CF6;
 
   /* Elevation & Shadows */
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 28px -12px rgba(0, 0, 0, 0.55);

@@ -103,7 +103,7 @@ export function Navbar({ activeRouteSection }: NavbarProps) {
                   <span
                     aria-disabled="true"
                     title={item.upcomingNote ?? "Coming soon"}
-                    className="inline-flex h-10 cursor-not-allowed items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-[var(--text-muted)] opacity-60 select-none lg:px-3"
+                    className="inline-flex h-10 cursor-not-allowed items-center gap-1.5 rounded-xl px-2 text-[13px] font-medium text-[var(--text-muted)] opacity-60 select-none lg:px-3 lg:text-sm"
                   >
                     <span>{item.label}</span>
                     <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] leading-none tracking-wide uppercase">
@@ -121,7 +121,7 @@ export function Navbar({ activeRouteSection }: NavbarProps) {
                   onClick={() => setObservedSection(item.id)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative isolate inline-flex h-10 items-center rounded-xl px-2.5 text-sm font-medium transition-colors duration-200 lg:px-3.5",
+                    "relative isolate inline-flex h-10 items-center rounded-xl px-2 text-[13px] font-medium transition-colors duration-200 lg:px-3 lg:text-sm",
                     isActive
                       ? "text-[var(--text-primary)]"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"

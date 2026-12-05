@@ -6,6 +6,7 @@ import { AboutSection } from "@/components/sections/AboutSection";
 import { SkillsSection } from "@/components/sections/SkillsSection";
 import { ProjectsSection } from "@/components/sections/ProjectsSection";
 import { ResumeSection } from "@/components/sections/ResumeSection";
+import { DeveloperPresenceSection } from "@/components/sections/DeveloperPresenceSection";
 import { ResumePreviewProvider } from "@/components/resume/ResumePreviewContext";
 
 export default function HomePage() {
@@ -27,6 +28,7 @@ export default function HomePage() {
           <SkillsSection />
           <ProjectsSection />
           <ResumeSection />
+          <DeveloperPresenceSection />
         </main>
 
         <Footer />

@@ -1,4 +1,5 @@
 import type { PortfolioConfig } from "@/types/portfolio";
+import { developerPresenceConfig } from "@/config/socials";
 
 /**
  * Centralized portfolio configuration.
@@ -240,20 +241,22 @@ export const portfolioConfig: PortfolioConfig = {
   socialLinks: [
     {
       platform: "github",
-      label: "GitHub",
-      // Example: "https://github.com/your-username"
-      href: null,
+      label: `GitHub — @${developerPresenceConfig.github.username}`,
+      href: developerPresenceConfig.github.enabled
+        ? developerPresenceConfig.github.profileUrl
+        : null,
     },
     {
       platform: "linkedin",
-      label: "LinkedIn",
-      // Example: "https://linkedin.com/in/your-username"
-      href: null,
+      label: `LinkedIn — ${developerPresenceConfig.linkedin.name}`,
+      href: developerPresenceConfig.linkedin.enabled
+        ? developerPresenceConfig.linkedin.profileUrl
+        : null,
     },
     {
       platform: "email",
       label: "Email",
-      // Example: "mailto:you@example.com"
+      // Will be enabled in the Contact System phase
       href: null,
     },
   ],
