@@ -242,3 +242,9 @@ To replace the resume PDF, overwrite `public/resume/P-Sriker-Resume.pdf`, update
 
 - Without `GITHUB_TOKEN`, GitHub's GraphQL API is unavailable (contribution heatmap falls back to its unavailable message) and unauthenticated REST calls are capped at 60 requests/hour per IP.
 - Because the dashboard is cached on the server (`cacheLife("hours")`), newly pushed repositories or commits appear after the hourly revalidation window.
+
+---
+
+## Supabase Backend Foundation (Phase 6A)
+
+The backend foundation for **Portfolio Studio** (Supabase SSR clients, PostgreSQL schema migrations, Row Level Security policies, private Storage buckets, administrator allowlist authorization, Zod validation schemas, and idempotent seed mapping) is documented in [`SUPABASE_SETUP.md`](SUPABASE_SETUP.md). Public pages continue reading from local TypeScript configuration until Phase 6E.
