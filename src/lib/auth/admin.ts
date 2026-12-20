@@ -1,5 +1,8 @@
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { ADMIN_LOGIN_PATH } from "@/lib/auth/redirects";
 
 export type AdminAuthErrorCode =
   | "not_configured"
@@ -116,6 +119,33 @@ export async function requireAuthorizedAdmin(): Promise<{
       "forbidden",
       "Administrator authorization required."
     );
+  }
+
+  return {
+    userId: status.userId,
+    email: status.email,
+  };
+}
+
+/**
+ * Server Component guard for protected `/admin/(protected)` layouts and pages.
+ * Fails closed and redirects unauthorized callers to `/admin/login`.
+ */
+export async function requireAdminPageSession(): Promise<{
+  userId: string;
+  email: string | null;
+}> {
+  await connection();
+  const status = await getAdminAuthStatus();
+
+  if (status.errorCode === "not_configured") {
+    redirect(`${ADMIN_LOGIN_PATH}?error=not_configured`);
+  }
+  if (!status.authenticated || !status.userId) {
+    redirect(ADMIN_LOGIN_PATH);
+  }
+  if (!status.authorized) {
+    redirect(`${ADMIN_LOGIN_PATH}?error=unauthorized`);
   }
 
   return {
